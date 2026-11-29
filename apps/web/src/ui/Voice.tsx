@@ -4,6 +4,8 @@ import { useGameStore } from '../store/useGameStore';
 import { gameStore } from '../store/gameStore';
 import { voice } from '../voice/voice';
 import { remotes } from '../game/net/entities';
+import { EmoteBar } from './Social';
+import { Icon } from './icons';
 
 const isTyping = (e: KeyboardEvent) => {
   const t = e.target as HTMLElement | null;
@@ -15,7 +17,7 @@ const isTyping = (e: KeyboardEvent) => {
  * indicator is always shown (live / muted / unavailable), with mute (M), deafen, push-to-talk (hold V),
  * device choice and connection quality. Without a microphone: a non-blocking banner and "Retry microphone".
  */
-export const VoicePanel = memo(function VoicePanel() {
+export const VoiceDock = memo(function VoiceDock() {
   const online = useGameStore((s) => s.net.status === 'online');
   const v = useGameStore(
     useShallow((s) => ({
@@ -60,71 +62,41 @@ export const VoicePanel = memo(function VoicePanel() {
     };
   }, [v.joined]);
 
-  if (!online) return null;
-  const btn = 'glass flex h-9 items-center gap-1 rounded-full px-3 text-sm font-bold text-pine shadow';
-  if (!v.joined)
-    return (
-      <div className="pointer-events-auto flex flex-col items-start gap-1">
-        <button className={btn} disabled={v.joining} onClick={() => void voice.join()} title="Talk to people near you">
-          🎙 {v.joining ? 'Connecting voice…' : 'Join voice'}
-        </button>
-        {v.error && <p className="glass max-w-xs rounded-xl px-2 py-1 text-xs text-red-700" role="alert">{v.error}</p>}
-      </div>
-    );
+  const touch = useGameStore((s) => s.ui.isTouch);
+  // popovers open away from the screen edge the dock sits on
+  const pop = touch ? 'top-full mt-2 left-0' : 'bottom-full mb-3 left-1/2 -translate-x-1/2';
   const poor = v.peers.some((p) => p.quality === 'poor');
+  const live = v.mic === 'live';
+  const unavailable = v.mic === 'unavailable';
+
   return (
-    <div className="pointer-events-auto flex flex-col items-start gap-1">
-      <div className="flex flex-wrap items-center gap-1">
-        {/* the microphone indicator: always visible; red while the microphone sends */}
-        <span
-          className={`flex h-9 items-center gap-1 rounded-full px-3 text-sm font-bold shadow ${v.mic === 'live' ? 'bg-red-600 text-white' : v.mic === 'unavailable' ? 'glass text-amber-800' : 'glass text-bark/70'}`}
-          role="status"
-          aria-live="polite"
-          data-mic={v.mic}
-        >
-          <span className={`h-2.5 w-2.5 rounded-full ${v.mic === 'live' ? (v.speaking ? 'animate-pulse bg-white' : 'bg-white/70') : v.mic === 'unavailable' ? 'bg-amber-600' : 'bg-bark/40'}`} />
-          {v.mic === 'live' ? 'Mic live' : v.mic === 'unavailable' ? 'No mic · listening' : v.ptt ? 'Hold V to talk' : 'Muted'}
-        </span>
-        {v.mic !== 'unavailable' && (
-          <button className={btn} onClick={() => voice.toggleMute()} aria-pressed={v.muted} title="Mute (M)">
-            {v.muted ? '🔇 Unmute' : '🎙 Mute'} <kbd className="rounded bg-bark/10 px-1 text-[10px]">M</kbd>
-          </button>
-        )}
-        <button className={btn} onClick={() => voice.toggleDeafen()} aria-pressed={v.deafened} title="Deafen: hear nobody (also mutes you)">
-          {v.deafened ? '🔈 Undeafen' : '🎧 Deafen'}
-        </button>
-        <button className={btn} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Voice settings">
-          ⋯
-        </button>
-        <span className="glass rounded-full px-2 py-1 text-xs text-bark" title="Voice connections (people within earshot)">
-          {v.peers.length} nearby{poor ? ' · poor connection' : ''}
-        </span>
-      </div>
-      {v.mic === 'unavailable' && (
-        <div className="glass flex max-w-sm items-center gap-2 rounded-2xl px-3 py-2 text-xs text-bark shadow" role="alert" data-testid="mic-banner">
+    <div className="pointer-events-auto relative">
+      {online && v.joined && unavailable && (
+        <div className={`hud absolute ${pop} flex w-max max-w-[min(22rem,90vw)] items-center gap-3 rounded-2xl py-2 pl-3.5 pr-2 text-xs text-white/85`} role="alert" data-testid="mic-banner">
           <span className="flex-1">{v.micError ?? 'No microphone.'}</span>
-          <button className="shrink-0 rounded-full bg-moss px-3 py-1 font-bold text-white" onClick={() => void voice.retryMic()}>
+          <button className="shrink-0 rounded-full bg-white px-3 py-1.5 font-semibold text-neutral-900 transition hover:bg-white/90" onClick={() => void voice.retryMic()}>
             Retry microphone
           </button>
         </div>
       )}
-      {v.soundBlocked && (
-        <button className="glass rounded-full px-3 py-1.5 text-sm font-bold text-pine shadow" onClick={() => void voice.unlockSound()} data-testid="enable-sound">
-          🔈 Click to enable sound
+      {online && v.joined && v.soundBlocked && (
+        <button className={`hud absolute ${pop} w-max rounded-full px-4 py-2 text-sm font-semibold`} onClick={() => void voice.unlockSound()} data-testid="enable-sound">
+          Click to enable sound
         </button>
       )}
-      {open && (
-        <div className="glass w-72 space-y-2 rounded-2xl p-3 text-sm text-bark shadow-xl">
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={v.ptt} onChange={(e) => voice.setPushToTalk(e.target.checked)} />
-            Push to talk (hold <kbd className="rounded bg-bark/10 px-1">V</kbd>)
+      {online && v.joined && open && (
+        <div className={`hud absolute ${pop} w-72 space-y-3 rounded-2xl p-4 text-sm text-white/85`}>
+          <div className="hud-label">Voice</div>
+          <label className="flex items-center justify-between gap-3">
+            <span>Push to talk <kbd>V</kbd></span>
+            <input type="checkbox" className="h-4 w-4 accent-emerald-400" checked={v.ptt} onChange={(e) => voice.setPushToTalk(e.target.checked)} />
           </label>
           {v.inputs.length > 0 && (
             <label className="block">
-              <span className="text-xs text-bark/70">Microphone</span>
-              <select className="mt-0.5 w-full rounded-lg border border-moss/40 bg-white px-2 py-1" onChange={(e) => void voice.setInput(e.target.value)}>
+              <span className="text-xs text-white/55">Microphone</span>
+              <select className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 text-white" onChange={(e) => void voice.setInput(e.target.value)}>
                 {v.inputs.map((d) => (
-                  <option key={d.id} value={d.id}>
+                  <option key={d.id} value={d.id} className="text-black">
                     {d.label}
                   </option>
                 ))}
@@ -133,30 +105,78 @@ export const VoicePanel = memo(function VoicePanel() {
           )}
           {v.canPickOutput && v.outputs.length > 0 && (
             <label className="block">
-              <span className="text-xs text-bark/70">Speaker</span>
-              <select className="mt-0.5 w-full rounded-lg border border-moss/40 bg-white px-2 py-1" onChange={(e) => void voice.setOutput(e.target.value)}>
+              <span className="text-xs text-white/55">Speaker</span>
+              <select className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 text-white" onChange={(e) => void voice.setOutput(e.target.value)}>
                 {v.outputs.map((d) => (
-                  <option key={d.id} value={d.id}>
+                  <option key={d.id} value={d.id} className="text-black">
                     {d.label}
                   </option>
                 ))}
               </select>
             </label>
           )}
-          <ul className="space-y-0.5 text-xs">
-            {v.peers.map((p) => (
-              <li key={p.id} className="flex justify-between">
-                <span>{remotes.roster.get(p.id)?.name ?? `#${p.id}`}</span>
-                <span className={p.quality === 'poor' ? 'text-red-700' : p.quality === 'good' ? 'text-emerald-700' : 'text-bark/50'}>{p.quality}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-bark/60">Audio goes directly between players near you. Nothing is recorded or sent to the server.</p>
-          <button className="w-full rounded-xl bg-bark/10 py-1 font-bold" onClick={() => voice.leave()}>
+          {v.peers.length > 0 && (
+            <ul className="space-y-1 text-xs">
+              {v.peers.map((p) => (
+                <li key={p.id} className="flex justify-between">
+                  <span>{remotes.roster.get(p.id)?.name ?? `#${p.id}`}</span>
+                  <span className={p.quality === 'poor' ? 'text-red-300' : p.quality === 'good' ? 'text-emerald-300' : 'text-white/40'}>{p.quality}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-xs text-white/45">Audio goes directly between players near you. Nothing is recorded or sent to the server.</p>
+          <button className="w-full rounded-xl bg-white/10 py-1.5 font-semibold transition hover:bg-white/15" onClick={() => voice.leave()}>
             Leave voice
           </button>
-          {v.error && <p className="text-xs text-red-700">{v.error}</p>}
+          {v.error && <p className="text-xs text-red-300">{v.error}</p>}
         </div>
+      )}
+
+      <div className="hud flex items-center gap-0.5 rounded-full p-1">
+        {online && !v.joined && (
+          <>
+            <button className="hud-btn !w-auto gap-2 px-3.5 text-sm font-semibold" disabled={v.joining} onClick={() => void voice.join()} title="Talk to people near you">
+              <Icon name="mic" />
+              {v.joining ? 'Connecting…' : 'Join voice'}
+            </button>
+            <span className="hud-sep" />
+          </>
+        )}
+        {online && v.joined && (
+          <>
+            {/* the microphone: red while it sends, struck through when muted, amber when there is none */}
+            <button
+              className={`hud-btn ${live ? '!bg-red-500 !text-white hover:!bg-red-400' : unavailable ? '!text-amber-300' : ''}`}
+              onClick={() => (unavailable ? void voice.retryMic() : voice.toggleMute())}
+              aria-pressed={v.muted}
+              aria-label={unavailable ? 'No microphone' : v.muted ? 'Unmute' : 'Mute'}
+              title={unavailable ? 'No microphone: click to retry' : v.ptt ? 'Hold V to talk' : v.muted ? 'Unmute (M)' : 'Mute (M)'}
+              data-mic={v.mic}
+              role="status"
+              aria-live="polite"
+            >
+              <Icon name={live ? 'mic' : 'micOff'} />
+              {live && v.speaking && <span className="absolute inset-0 animate-ping rounded-full ring-2 ring-red-300/70" />}
+            </button>
+            <button className="hud-btn" onClick={() => voice.toggleDeafen()} aria-pressed={v.deafened} aria-label={v.deafened ? 'Undeafen' : 'Deafen'} title={v.deafened ? 'Hear people again' : 'Deafen: hear nobody (also mutes you)'}>
+              <Icon name={v.deafened ? 'headphonesOff' : 'headphones'} />
+            </button>
+            <button className="hud-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Voice settings" title="Voice settings">
+              <Icon name="more" />
+            </button>
+            <span className={`px-2 text-xs font-medium ${poor ? 'text-red-300' : 'text-white/60'}`} title="People within earshot">
+              {v.peers.length} nearby{poor ? ' · poor' : ''}
+            </span>
+            <span className="hud-sep" />
+          </>
+        )}
+        <EmoteBar />
+      </div>
+      {online && !v.joined && v.error && (
+        <p className={`hud absolute ${pop} w-max max-w-xs rounded-xl px-3 py-2 text-xs text-red-200`} role="alert">
+          {v.error}
+        </p>
       )}
     </div>
   );
@@ -181,26 +201,26 @@ export const PlayerMenu = memo(function PlayerMenu() {
   return (
     <div className="pointer-events-auto fixed inset-0 z-30" onClick={() => gameStore.getState().setVoice({ menu: null })} onContextMenu={(e) => e.preventDefault()}>
       <div
-        className="glass absolute w-56 rounded-2xl p-3 text-sm text-bark shadow-xl"
+        className="hud absolute w-56 rounded-2xl p-3.5 text-sm text-white/85"
         style={{ left: Math.min(menu.x, window.innerWidth - 240), top: Math.min(menu.y, window.innerHeight - 200) }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label={`Player ${info.name}`}
       >
-        <div className="mb-2 font-bold text-pine">{info.name}</div>
+        <div className="mb-2 font-semibold text-white">{info.name}</div>
         <label className="mb-2 block">
-          <span className="text-xs text-bark/70">Volume {Math.round(volume * 100)}%</span>
-          <input type="range" min={0} max={2} step={0.05} value={volume} onChange={(e) => voice.setPeerVolume(menu.id, Number(e.target.value), muted)} className="w-full" />
+          <span className="text-xs text-white/55">Volume {Math.round(volume * 100)}%</span>
+          <input type="range" min={0} max={2} step={0.05} value={volume} onChange={(e) => voice.setPeerVolume(menu.id, Number(e.target.value), muted)} className="w-full accent-emerald-400" />
         </label>
         <div className="flex gap-2">
-          <button className="flex-1 rounded-xl bg-bark/10 py-1 font-bold" onClick={() => voice.setPeerVolume(menu.id, volume, !muted)}>
+          <button className="flex-1 rounded-xl bg-white/10 py-1.5 font-semibold transition hover:bg-white/15" onClick={() => voice.setPeerVolume(menu.id, volume, !muted)}>
             {muted ? 'Unmute' : 'Mute'}
           </button>
-          <button className={`flex-1 rounded-xl py-1 font-bold ${blocked ? 'bg-bark/10' : 'bg-red-600 text-white'}`} onClick={() => voice.setBlocked(menu.id, !blocked)}>
+          <button className={`flex-1 rounded-xl py-1.5 font-semibold transition ${blocked ? 'bg-white/10 hover:bg-white/15' : 'bg-red-500/80 text-white hover:bg-red-500'}`} onClick={() => voice.setBlocked(menu.id, !blocked)}>
             {blocked ? 'Unblock' : 'Block'}
           </button>
         </div>
-        <p className="mt-2 text-xs text-bark/60">Block hides their chat and voice for this session.</p>
+        <p className="mt-2 text-xs text-white/45">Block hides their chat and voice for this session.</p>
       </div>
     </div>
   );

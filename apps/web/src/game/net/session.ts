@@ -56,7 +56,7 @@ export const session = {
     this.stop();
     const my = generation;
     const store = gameStore.getState();
-    opts = { ...opts, room: opts.room || 'beach' };
+    opts = { ...opts, room: opts.room || 'speakers-garage' };
     if (!opts.online) {
       store.setNet({ status: 'offline', message: undefined, players: [], selfId: -1 });
       return { map: opts.map, offline: true };

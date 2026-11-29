@@ -132,7 +132,7 @@ const detectTouch = (): boolean => {
 };
 
 function loadProfile(): Saved {
-  const fallback: Saved = { online: true, roomId: 'beach', name: '', avatar: { ...DEFAULT_AVATAR }, mapId: DEFAULT_MAP, qualityMode: 'auto', fpsCap: 60, micOnJoin: true };
+  const fallback: Saved = { online: true, roomId: 'speakers-garage', name: '', avatar: { ...DEFAULT_AVATAR }, mapId: DEFAULT_MAP, qualityMode: 'auto', fpsCap: 60, micOnJoin: true };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
@@ -140,7 +140,7 @@ function loadProfile(): Saved {
     const p = JSON.parse(raw) as Partial<{ online: boolean; roomId: string; name: string; avatar: Record<string, unknown>; mapId: string; qualityMode: string; fpsCap: number; micOnJoin: boolean }>;
     return {
       online: p.online !== false,
-      roomId: typeof p.roomId === 'string' && /^[a-z0-9-]{1,24}$/.test(p.roomId) ? p.roomId : 'beach',
+      roomId: typeof p.roomId === 'string' && /^[a-z0-9-]{1,24}$/.test(p.roomId) ? p.roomId : 'speakers-garage',
       name: typeof p.name === 'string' ? p.name.slice(0, 18) : '',
       avatar: sanitizeAvatar(p.avatar as Partial<AvatarConfig>),
       mapId: isMapId(p.mapId) ? p.mapId : DEFAULT_MAP,

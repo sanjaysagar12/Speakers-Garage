@@ -4,6 +4,7 @@ import { NET, type Emote } from '@speakersgarage/shared';
 import { useGameStore } from '../store/useGameStore';
 import { gameStore } from '../store/gameStore';
 import { session } from '../game/net/session';
+import { Icon, type IconName } from './icons';
 import { setLocalEmote } from '../game/net/emotes';
 
 const isTyping = (e: KeyboardEvent) => {
@@ -26,11 +27,11 @@ export const NetBadge = memo(function NetBadge() {
   const net = useGameStore(useShallow((s) => ({ status: s.net.status, message: s.net.message, rtt: s.net.rtt, room: s.net.room, count: s.net.players.length })));
   const players = useGameStore((s) => s.net.players);
   const [open, setOpen] = useState(false);
-  const dot = net.status === 'online' ? 'bg-emerald-500' : net.status === 'connecting' || net.status === 'reconnecting' ? 'animate-pulse bg-amber-400' : 'bg-slate-400';
+  const dot = net.status === 'online' ? 'bg-emerald-400' : net.status === 'connecting' || net.status === 'reconnecting' ? 'animate-pulse bg-amber-400' : 'bg-slate-400';
   return (
     <div className="relative">
       <button
-        className="glass flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold text-pine shadow-lg"
+        className="flex h-8 items-center gap-2 rounded-full px-3 text-[13px] font-medium text-white/90 transition hover:bg-white/15"
         onClick={() => setOpen((o) => !o)}
         title={net.message ?? (net.status === 'online' ? `Room ${net.room} · ${Math.round(net.rtt)} ms` : STATUS_TEXT[net.status])}
         aria-label="Players and connection"
@@ -40,26 +41,26 @@ export const NetBadge = memo(function NetBadge() {
         {net.status === 'online' ? `${net.count} here` : STATUS_TEXT[net.status]}
       </button>
       {open && (
-        <div className="glass absolute left-0 top-12 w-60 rounded-2xl p-3 text-sm text-bark shadow-xl">
-          <div className="mb-2 font-bold text-pine">
-            {net.status === 'online' ? `Room “${net.room}”` : STATUS_TEXT[net.status]}
-            {net.status === 'online' && <span className="ml-2 font-normal text-bark/60">{Math.round(net.rtt)} ms</span>}
+        <div className="hud absolute -left-24 top-11 z-20 w-64 rounded-2xl p-3.5 text-sm text-white/85">
+          <div className="mb-2 flex items-baseline justify-between">
+            <span className="font-semibold text-white">{net.status === 'online' ? net.room : STATUS_TEXT[net.status]}</span>
+            {net.status === 'online' && <span className="text-xs text-white/50">{Math.round(net.rtt)} ms</span>}
           </div>
-          {net.message && <p className="mb-2 text-xs text-bark/70">{net.message}</p>}
+          {net.message && <p className="mb-2 text-xs text-white/60">{net.message}</p>}
           <ul className="max-h-60 space-y-1 overflow-y-auto">
             {players.map((p) => (
               <li
                 key={p.id}
-                className={`flex items-center gap-2 ${p.self ? '' : 'cursor-pointer rounded hover:bg-moss/10'}`}
+                className={`flex items-center gap-2 rounded-lg px-1.5 py-1 ${p.self ? '' : 'cursor-pointer hover:bg-white/10'}`}
                 onClick={(e) => !p.self && gameStore.getState().setVoice({ menu: { id: p.id, x: e.clientX, y: e.clientY } })}
               >
-                <span className={`h-2 w-2 rounded-full ${p.speaking ? 'bg-emerald-500' : p.voice ? 'bg-sky-400' : 'bg-transparent'}`} title={p.voice ? (p.muted ? 'In voice (muted)' : 'In voice') : ''} />
+                <span className={`h-2 w-2 rounded-full ${p.speaking ? 'bg-emerald-400' : p.voice ? 'bg-sky-400' : 'bg-white/15'}`} title={p.voice ? (p.muted ? 'In voice (muted)' : 'In voice') : ''} />
                 <span className="truncate">{p.name}</span>
-                {p.self && <span className="text-xs text-bark/50">(you)</span>}
-                {p.voice && p.muted && <span title="Muted">🔇</span>}
+                {p.self && <span className="text-xs text-white/45">you</span>}
+                {p.voice && p.muted && <Icon name="micOff" size={13} className="ml-auto text-white/50" />}
               </li>
             ))}
-            {players.length === 0 && <li className="text-bark/60">Just you.</li>}
+            {players.length === 0 && <li className="px-1.5 text-white/50">Just you.</li>}
           </ul>
         </div>
       )}
@@ -67,7 +68,7 @@ export const NetBadge = memo(function NetBadge() {
   );
 });
 
-/** Recent messages + an input (T or the 💬 button to open, Enter to send, Esc to close). Online only. */
+/** Recent messages + an input (T or the chat button to open, Enter to send, Esc to close). Online only. */
 export const ChatPanel = memo(function ChatPanel() {
   const chat = useGameStore((s) => s.chat);
   const online = useGameStore((s) => s.net.status === 'online');
@@ -110,8 +111,8 @@ export const ChatPanel = memo(function ChatPanel() {
     <div className="pointer-events-auto flex w-72 max-w-[70vw] flex-col gap-1">
       <ul className="space-y-1" aria-live="polite" aria-label="Chat">
         {lines.map((l) => (
-          <li key={l.key} className="glass w-fit max-w-full break-words rounded-xl px-2 py-1 text-sm text-bark shadow" style={{ opacity: open ? 1 : Math.max(0.35, 1 - (now - l.at) / 15_000) }}>
-            <b className="text-pine">{l.name}</b> {l.text}
+          <li key={l.key} className="hud w-fit max-w-full break-words rounded-2xl px-3 py-1.5 text-sm" style={{ opacity: open ? 1 : Math.max(0.35, 1 - (now - l.at) / 15_000) }}>
+            <b className="mr-1 font-semibold text-emerald-300">{l.name}</b>{l.text}
           </li>
         ))}
       </ul>
@@ -129,24 +130,26 @@ export const ChatPanel = memo(function ChatPanel() {
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
             onBlur={() => !text && setOpen(false)}
-            placeholder="Say something (Enter to send)"
+            placeholder="Message the room…"
             aria-label="Chat message"
-            className="w-full rounded-xl border-2 border-moss/50 bg-white/95 px-3 py-1.5 text-sm text-bark outline-none focus:border-moss"
+            className="hud w-full rounded-full px-4 py-2 text-sm text-white outline-none placeholder:text-white/45 focus:border-white/30"
           />
         </form>
       ) : (
-        <button className="glass w-fit rounded-full px-3 py-1 text-sm font-bold text-pine shadow" onClick={() => setOpen(true)} aria-label="Open chat">
-          💬 <span className="hidden sm:inline">Chat (T)</span>
+        <button className="hud flex h-11 w-fit items-center gap-2 rounded-full px-3.5 text-sm font-medium text-white/85 transition hover:bg-black/60 hover:text-white" onClick={() => setOpen(true)} aria-label="Open chat" title="Chat (T)">
+          <Icon name="chat" />
+          <span className="hidden sm:inline">Chat</span>
+          <kbd className="hidden sm:inline">T</kbd>
         </button>
       )}
     </div>
   );
 });
 
-const EMOTE_BUTTONS: Array<[Emote, string, string]> = [
-  ['wave', '👋', '1'],
-  ['dance', '💃', '2'],
-  ['sit', '🪑', '3'],
+const EMOTE_BUTTONS: Array<[Emote, IconName, string]> = [
+  ['wave', 'wave', '1'],
+  ['dance', 'music', '2'],
+  ['sit', 'sit', '3'],
 ];
 
 /** Wave / dance / sit (keys 1-3). Works offline too (others see it when online). */
@@ -161,12 +164,12 @@ export const EmoteBar = memo(function EmoteBar() {
     return () => window.removeEventListener('keydown', key);
   }, []);
   return (
-    <div className="pointer-events-auto flex gap-1">
+    <>
       {EMOTE_BUTTONS.map(([e, icon, k]) => (
-        <button key={e} className="glass flex h-9 w-9 items-center justify-center rounded-full text-lg shadow" title={`${e} (${k})`} aria-label={e} onClick={() => setLocalEmote(e)}>
-          {icon}
+        <button key={e} className="hud-btn" title={`${e[0].toUpperCase()}${e.slice(1)} (${k})`} aria-label={e} onClick={() => setLocalEmote(e)}>
+          <Icon name={icon} />
         </button>
       ))}
-    </div>
+    </>
   );
 });

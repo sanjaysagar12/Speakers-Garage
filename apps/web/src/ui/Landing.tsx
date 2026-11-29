@@ -18,12 +18,10 @@ export function Landing() {
   }, []);
   const willAsk = online && micOn && perm !== 'granted' && perm !== 'denied';
   return (
-    <div className="valley-bg relative h-full w-full overflow-y-auto">
-      <div className="ridge drift pointer-events-none absolute inset-x-0 top-[22%] h-[150px] opacity-50" />
-      <div className="ridge pointer-events-none absolute inset-x-0 top-[30%] h-[150px] opacity-25 [background-size:720px_150px]" />
-      <div className="relative flex min-h-full items-center justify-center p-4">
+    <div className="landing-bg relative h-full w-full overflow-y-auto">
+      <div className="relative flex min-h-full items-center justify-center p-3 sm:p-5">
         <form
-          className="glass my-auto w-full max-w-3xl rounded-[2rem] p-6 shadow-2xl sm:p-8"
+          className="my-auto w-full max-w-4xl rounded-3xl border border-white/30 bg-white/[0.93] p-5 shadow-[0_30px_100px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-7"
           onSubmit={(e) => {
             e.preventDefault();
             // inside the click: start audio and ask for the microphone now (the world loads meanwhile)
@@ -31,47 +29,53 @@ export function Landing() {
             enter();
           }}
         >
-          <h1 className="flex items-center justify-center gap-3 text-center font-display text-4xl font-extrabold tracking-tight text-pine drop-shadow-sm sm:text-6xl">
-            <img src="/favicon.svg" alt="" width={56} height={56} className="h-11 w-11 sm:h-14 sm:w-14" />
-            <span>
-              Speaker&apos;s <span className="text-moss">Garage</span>
-            </span>
-          </h1>
-          <p className="mb-5 text-center text-bark/80">Hang out in a shared world and talk to whoever is nearby.</p>
-          <label className="mb-4 block">
-            <span className="mb-1 block text-sm font-semibold text-bark">Your name</span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              maxLength={18}
-              autoFocus
-              className="w-full rounded-2xl border-2 border-moss/50 bg-white px-4 py-2 text-lg text-bark outline-none focus:border-moss"
-            />
-          </label>
-          <RoomPicker />
-          <AvatarCustomizer />
-          {online && (
-            <label className="mt-5 flex items-center gap-2 text-sm font-semibold text-bark">
-              <input type="checkbox" checked={micOn} onChange={(e) => setMicOn(e.target.checked)} className="h-4 w-4 accent-moss" />
-              Join with microphone on
-              <span className="font-normal text-bark/60">(press M to mute any time)</span>
+          <header className="mb-5 flex items-center gap-3.5">
+            <img src="/logo.png" alt="" width={48} height={48} className="h-12 w-12 rounded-xl shadow-md ring-1 ring-black/10" />
+            <div>
+              <h1 className="text-2xl font-semibold leading-tight tracking-tight text-neutral-900 sm:text-3xl">Speaker&apos;s Garage</h1>
+              <p className="text-sm text-neutral-500">A shared world with spatial voice. Walk up to someone and talk.</p>
+            </div>
+          </header>
+          <div className="mb-4 grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1.5 flex min-h-7 items-center text-xs font-semibold uppercase tracking-wider text-neutral-500">Your name</span>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                maxLength={18}
+                autoFocus
+                className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-base text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-4 focus:ring-neutral-900/10"
+              />
             </label>
-          )}
-          <button
-            type="submit"
-            aria-describedby={willAsk ? 'mic-hint' : undefined}
-            className="mt-3 w-full rounded-2xl bg-gradient-to-b from-[#6E9850] to-[#4F7A42] py-3 text-xl font-extrabold text-white shadow-lg transition hover:scale-[1.01] active:scale-95"
-          >
-            Enter the garage
-          </button>
+            <RoomPicker />
+          </div>
+          <AvatarCustomizer />
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            {online ? (
+              <label className="flex items-center gap-2 text-sm font-medium text-neutral-800">
+                <input type="checkbox" checked={micOn} onChange={(e) => setMicOn(e.target.checked)} className="h-4 w-4 accent-neutral-900" />
+                Join with microphone on
+                <span className="hidden font-normal text-neutral-500 md:inline">(M to mute)</span>
+              </label>
+            ) : (
+              <span />
+            )}
+            <button
+              type="submit"
+              aria-describedby={willAsk ? 'mic-hint' : undefined}
+              className="rounded-xl bg-neutral-900 px-10 py-3 text-base font-semibold text-white shadow-lg transition hover:bg-neutral-800 active:scale-[0.99] sm:min-w-[16rem]"
+            >
+              Enter the garage
+            </button>
+          </div>
           {willAsk && (
-            <p id="mic-hint" className="mt-2 text-center text-xs text-bark/70">
-              🎙 Your browser will ask to use your microphone. You can say no and still listen.
+            <p id="mic-hint" className="mt-2 text-right text-xs text-neutral-500">
+              Your browser will ask to use your microphone. You can say no and still listen.
             </p>
           )}
           {online && micOn && perm === 'denied' && (
-            <p className="mt-2 text-center text-xs text-bark/70">The microphone is blocked for this site: you will join listen-only.</p>
+            <p className="mt-2 text-right text-xs text-neutral-500">The microphone is blocked for this site: you will join listen-only.</p>
           )}
         </form>
       </div>

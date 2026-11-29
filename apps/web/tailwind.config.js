@@ -14,7 +14,7 @@ export default {
         snow: '#F2F4F6',
         wheat: '#C8B45E',
       },
-      fontFamily: { display: ['"Baloo 2"', '"Trebuchet MS"', 'system-ui', 'sans-serif'] },
+      fontFamily: { display: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'] },
     },
   },
   plugins: [],

@@ -140,7 +140,7 @@ ok('mic checkbox on by default', await A.getByLabel(/Join with microphone on/).i
   ok('no hint once the microphone is allowed', !(await A.getByText(/Your browser will ask to use your microphone/).isVisible()));
   await plain.close();
 }
-ok('favicon', (await A.locator('link[rel=icon][type="image/svg+xml"]').getAttribute('href')) === '/favicon.svg');
+ok('favicon', (await A.locator('link[rel=icon]').first().getAttribute('href')) === '/logo.png');
 await A.screenshot({ path: `${out}/1-landing.png` });
 
 await enter(A, 'Ana', 'release');

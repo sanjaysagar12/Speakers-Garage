@@ -46,34 +46,35 @@ export function RoomPicker() {
     };
   }, [online]);
 
-  const chip = (on: boolean) => `rounded-full border-2 px-3 py-1 text-sm font-bold transition ${on ? 'border-moss bg-moss text-white' : 'border-moss/40 bg-white text-bark hover:border-moss'}`;
+  const chip = (on: boolean) => `rounded-full border px-3 py-0.5 text-xs font-medium transition ${on ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500'}`;
+  const seg = (on: boolean) => `rounded-md px-2.5 py-1 text-xs font-medium transition ${on ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`;
 
   return (
-    <fieldset className="mb-4 rounded-2xl border-2 border-moss/30 bg-white/50 p-3">
-      <legend className="px-1 text-sm font-semibold text-bark">Play</legend>
-      <div className="mb-2 flex gap-2">
-        <button type="button" className={chip(online)} aria-pressed={online} onClick={() => setOnline(true)}>
-          🌐 Online
-        </button>
-        <button type="button" className={chip(!online)} aria-pressed={!online} onClick={() => setOnline(false)}>
-          🏝 Offline
-        </button>
+    <div>
+      <div className="mb-1.5 flex min-h-7 items-center justify-between">
+        <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Room</span>
+        <div className="flex rounded-lg bg-neutral-200/70 p-0.5" role="group" aria-label="Play">
+          <button type="button" className={seg(online)} aria-pressed={online} onClick={() => setOnline(true)}>
+            Online
+          </button>
+          <button type="button" className={seg(!online)} aria-pressed={!online} onClick={() => setOnline(false)}>
+            Offline
+          </button>
+        </div>
       </div>
-      {online && (
+      {online ? (
         <>
-          <label className="mb-2 block">
-            <span className="mb-1 block text-xs text-bark/70">Room: join one where people are talking, or type a new name to start your own</span>
-            <input
-              value={room}
-              onChange={(e) => setRoom(e.target.value)}
-              placeholder="beach"
-              aria-label="Room name"
-              className="w-full rounded-xl border-2 border-moss/40 bg-white px-3 py-1.5 text-bark outline-none focus:border-moss"
-            />
-          </label>
-          {reachable === false && rooms === null && <p className="text-xs text-red-700">The server is not reachable right now: you will play offline.</p>}
+          <input
+            value={room}
+            onChange={(e) => setRoom(e.target.value)}
+            placeholder="speakers-garage"
+            aria-label="Room name"
+            title="Join a room where people are talking, or type a new name to start your own"
+            className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-base text-neutral-900 outline-none transition focus:border-neutral-900 focus:ring-4 focus:ring-neutral-900/10"
+          />
+          {reachable === false && rooms === null && <p className="mt-1.5 text-xs text-red-700">The server is not reachable right now: you will play offline.</p>}
           {rooms && rooms.length > 0 && (
-            <div className="flex flex-wrap gap-2" role="list" aria-label="Open rooms">
+            <div className="mt-2 flex flex-wrap gap-1.5" role="list" aria-label="Open rooms">
               {rooms.map((r) => (
                 <button
                   key={r.id}
@@ -84,14 +85,16 @@ export function RoomPicker() {
                   onClick={() => setRoom(r.id)}
                   title={MAP_NAMES[r.map] ?? r.map}
                 >
-                  {r.id} · {MAP_NAMES[r.map] ?? r.map} · {r.players}/{capacity}
+                  {r.id} · {r.players}/{capacity}
                 </button>
               ))}
             </div>
           )}
-          {rooms && rooms.length === 0 && <p className="text-xs text-bark/60">Nobody is here yet. Step in and “{room}” opens for whoever comes next.</p>}
+          {rooms && rooms.length === 0 && <p className="mt-1.5 text-xs text-neutral-500">Nobody here yet: “{room}” opens when you step in.</p>}
         </>
+      ) : (
+        <p className="rounded-xl border border-dashed border-neutral-300 px-4 py-2.5 text-sm text-neutral-500">Explore alone, no server needed.</p>
       )}
-    </fieldset>
+    </div>
   );
 }

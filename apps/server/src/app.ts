@@ -161,7 +161,7 @@ export async function buildApp({ env, store = new MemoryPlayerStore() }: AppDeps
           ws.close(4004, 'name');
           return;
         }
-        const roomId = sanitizeRoomId(msg.room ?? query.room) ?? 'lobby';
+        const roomId = sanitizeRoomId(msg.room ?? query.room) ?? 'speakers-garage';
         try {
           room = rooms.getOrCreate(roomId, msg.map);
           player = await room.join(transport, name, msg.avatar, msg.resume);

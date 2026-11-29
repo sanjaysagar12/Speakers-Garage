@@ -5,7 +5,7 @@ import { loadMap } from '../game/maps/registry';
 import type { GameMap } from '../game/maps/types';
 import { remotes } from '../game/net/entities';
 
-const SIZE = 180;
+const SIZE = 148;
 /** metres shown across the minimap */
 const SPAN = 70;
 const PPM = 2;
