@@ -22,7 +22,14 @@ const VIEWS: Record<Slot, { target: [number, number, number]; dist: number; yaw:
   top: { target: [0, 1.2, 0], dist: 1.45, yaw: 25, pitch: 14 },
   bottom: { target: [0, 0.72, 0], dist: 1.5, yaw: 25, pitch: 12 },
   shoes: { target: [0, 0.12, 0.04], dist: 0.85, yaw: 30, pitch: 26 },
-  accessory: { target: [0, 1.32, 0], dist: 1.4, yaw: 150, pitch: 18 },
+  accessory: { target: [0, 1.32, 0], dist: 1.4, yaw: 25, pitch: 14 },
+};
+
+/** Accessories differ: glasses and the scarf are seen from the front, the backpack from behind. */
+const ACCESSORY_VIEWS: Record<string, (typeof VIEWS)['accessory']> = {
+  sunglasses: { target: [0, 1.57, 0.02], dist: 0.82, yaw: 18, pitch: 8 },
+  scarf: { target: [0, 1.36, 0], dist: 1.15, yaw: 22, pitch: 14 },
+  backpack: { target: [0, 1.2, 0], dist: 1.5, yaw: 200, pitch: 14 },
 };
 
 function ensure(cfg: AvatarConfig): { r: WebGLRenderer; c: Character } {
@@ -47,6 +54,8 @@ export function renderThumb(cfg: AvatarConfig, slot: Slot, optionId: string): Pr
   // hide clutter that covers the slot being shown
   if (slot === 'hair') look.hatId = 'none';
   if (slot === 'top' && look.accessoryId === 'backpack') look.accessoryId = 'none';
+  // a cap would hide the glasses and press the hair down; long hair would cover the scarf
+  if (slot === 'accessory') look.hatId = 'none';
   const key = JSON.stringify([slot, look]);
   const hit = cache.get(key);
   if (hit) return Promise.resolve(hit);
@@ -57,7 +66,7 @@ export function renderThumb(cfg: AvatarConfig, slot: Slot, optionId: string): Pr
           const { r, c } = ensure(look);
           c.setConfig(look);
           c.update(0, { speed: 0, running: false, wade: 0, turnRate: 0, localVel: new Vector3() });
-          const v = VIEWS[slot];
+          const v = (slot === 'accessory' && ACCESSORY_VIEWS[optionId]) || VIEWS[slot];
           const yaw = (v.yaw * Math.PI) / 180;
           const pitch = (v.pitch * Math.PI) / 180;
           camera.position.set(
