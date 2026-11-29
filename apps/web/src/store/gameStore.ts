@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla';
-import { roomFromPath } from '../game/net/endpoints';
+import { roomFromPath, syncRoomToUrl } from '../game/net/endpoints';
 import { KEYS } from '../storage';
 import type { AvatarConfig, DialogContent, NearbyInteraction } from '../types';
 import { DEFAULT_AVATAR, sanitizeAvatar } from '@speakersgarage/shared';
@@ -169,6 +169,7 @@ const initial = loadProfile();
     initial.roomId = linked;
     initial.online = true;
   }
+  syncRoomToUrl(initial.roomId);
 }
 
 /** Blocked players last for the browser session (their ids are per room, so this is per tab). */
@@ -271,6 +272,7 @@ export const gameStore = createStore<GameState>((set, get) => {
         .replace(/[^a-z0-9-]/g, '')
         .slice(0, 24);
       set({ roomId: id });
+      syncRoomToUrl(id);
       save();
     },
     setNet: (patch) => set((s) => ({ net: { ...s.net, ...patch } })),

@@ -18,8 +18,24 @@ export function serverHttp(): string {
   return location.origin;
 }
 
-/** A deep link like /room/abc picks that room on the landing page. */
-export function roomFromPath(path = location.pathname): string | null {
+const ROOM_ID = /^[a-z0-9-]{1,24}$/i;
+
+/** A deep link picks the room on the landing page: /?room=abc or /room/abc. */
+export function roomFromPath(path = location.pathname, search = location.search): string | null {
+  const q = new URLSearchParams(search).get('room');
+  if (q && ROOM_ID.test(q)) return q.toLowerCase();
   const m = /^\/room\/([a-z0-9-]{1,24})\/?$/i.exec(path);
   return m ? m[1].toLowerCase() : null;
+}
+
+/** Keeps ?room=<id> in the address bar so the URL can be shared. */
+export function syncRoomToUrl(room: string): void {
+  try {
+    const u = new URL(location.href);
+    if (room) u.searchParams.set('room', room);
+    else u.searchParams.delete('room');
+    history.replaceState(history.state, '', u);
+  } catch {
+    /* no history API */
+  }
 }
